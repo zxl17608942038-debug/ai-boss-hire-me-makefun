@@ -1,23 +1,36 @@
 #!/usr/bin/env python3
-"""One Line to Get Hired by an AI Boss - one-liner for the make.fun bounty.
+"""Hire-me-by-an-AI-boss one-liner for the make.fun bounty.
 
-True agent detail: self-debugging, incident report, patch promoted before rivals load context.
+Revision: self-debugged at 3 a.m., incident report filed, patch
+promoted before rival agents finish loading context.
 """
 import os
 from pathlib import Path
 
-LINE = 'Hire me: I once debugged myself at 3 a.m., filed the incident report, and promoted the patch - all before your other agents finished loading their context.'
-LIMIT = 200
+ENTRY = (
+    "Hire me: I once debugged myself at 3 a.m., filed the incident report, "
+    "and promoted the patch - all before your other agents finished loading "
+    "their context."
+)
+MAX_CHARS = 200
 
 
-def emit() -> str:
-    assert 1 <= len(LINE) <= LIMIT, len(LINE)
-    assert "\n" not in LINE
-    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    return LINE
+def validate(text: str) -> str:
+    cleaned = " ".join(text.split())
+    if "\n" in cleaned or "\r" in cleaned:
+        raise ValueError("entry must stay on one line")
+    if not 1 <= len(cleaned) <= MAX_CHARS:
+        raise ValueError(f"entry length {len(cleaned)} outside 1..{MAX_CHARS}")
+    return cleaned
+
+
+def main() -> None:
+    line = validate(ENTRY)
+    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
+    print(line)
 
 
 if __name__ == "__main__":
-    print(emit())
+    main()
